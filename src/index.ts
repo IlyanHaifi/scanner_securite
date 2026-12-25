@@ -1,3 +1,4 @@
+import { expliquerErreur } from "./erreurs.ts";
 import { analyser, calculerNote } from "./regles.ts";
 import { lireUrl, scanner } from "./scanner.ts";
 
@@ -36,10 +37,7 @@ if (!saisie) {
       console.log(`  Correction : ${correction}`);
     }
   } catch (erreur) {
-    // Quand une erreur en cache une autre, la vraie raison est dans "cause".
-    const cause = erreur instanceof Error && erreur.cause instanceof Error ? erreur.cause : erreur;
-    const message = cause instanceof Error ? cause.message : String(cause);
-    console.error(`Scan impossible : ${message}`);
+    console.error(`Scan impossible : ${expliquerErreur(erreur)}`);
     process.exitCode = 1;
   }
 }
