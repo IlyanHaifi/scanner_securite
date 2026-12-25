@@ -1,7 +1,7 @@
 import { isIP } from "node:net";
 import { connect } from "node:tls";
+import { DELAI_MAX, lireHote, resoudreAdressePublique, verifierUrl, visiter } from "./reseau.ts";
 
-const DELAI_MAX = 10_000;
 const UN_JOUR = 24 * 60 * 60 * 1000;
 
 export type Certificat = {
@@ -10,13 +10,15 @@ export type Certificat = {
 };
 
 // Ouvre une connexion sécurisée, juste pour lire le certificat du site.
-export function lireCertificat(url: URL): Promise<Certificat> {
-  const host = url.hostname.replace(/^\[|\]$/g, ""); // une IPv6 est écrite entre crochets
+export async function lireCertificat(url: URL): Promise<Certificat> {
+  verifierUrl(url);
+  const host = lireHote(url);
 
   return new Promise((resolve, reject) => {
     const socket = connect({
       host,
-      port: Number(url.port || 443),
+      port: 443,
+      lookup: resoudreAdressePublique, // même protection que pour les autres requêtes
       // Un serveur peut héberger plusieurs sites : on précise lequel on veut.
       servername: isIP(host) ? undefined : host,
     });
@@ -40,13 +42,10 @@ export function lireCertificat(url: URL): Promise<Certificat> {
 // Renvoie null si on ne peut pas conclure (pas de réponse, page d'erreur...).
 export async function redirigeVersHttps(url: URL): Promise<boolean | null> {
   try {
-    const reponse = await fetch(`http://${url.hostname}/`, {
-      signal: AbortSignal.timeout(DELAI_MAX),
-    });
-    await reponse.body?.cancel();
+    const reponse = await visiter(new URL(`http://${url.hostname}/`));
 
-    if (reponse.url.startsWith("https:")) return true;
-    return reponse.ok ? false : null;
+    if (reponse.url.protocol === "https:") return true;
+    return reponse.statut >= 200 && reponse.statut < 300 ? false : null;
   } catch {
     return null;
   }
