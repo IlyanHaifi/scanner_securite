@@ -4,6 +4,7 @@ const EN_TETES_SECURITE = [
   "content-security-policy",
   "x-frame-options",
   "x-content-type-options",
+  "referrer-policy",
 ];
 
 export type ResultatEnTete = {
