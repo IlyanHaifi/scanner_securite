@@ -1,83 +1,214 @@
-/* Style provisoire : juste de quoi être lisible. */
+/* La page est bleue au départ, puis prend la couleur de la note. */
+:root {
+  --fond: #8fc7ff;
+}
+
+:root:has(.note-A, .note-B) {
+  --fond: #62dc86;
+}
+
+:root:has(.note-C, .note-D) {
+  --fond: #ffd02e;
+}
+
+:root:has(.note-E, .note-F) {
+  --fond: #ff7a62;
+}
+
 * {
   box-sizing: border-box;
 }
 
 body {
-  margin: 0;
-  font-family: system-ui, sans-serif;
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: clamp(2rem, 6vw, 4.5rem) clamp(1.25rem, 4vw, 3rem) 2rem;
   line-height: 1.5;
-  color: #1c1c1c;
-  background: #fff;
+  overflow-wrap: anywhere;
+  color: #111;
+  background: var(--fond);
 }
 
-main {
-  max-width: 42rem;
-  margin: 0 auto;
-  padding: 3rem 1.25rem;
+h1,
+h2,
+h3,
+section p {
+  margin: 0;
 }
+
+h1,
+h2,
+.lettre,
+.total {
+  font-weight: 850;
+  font-stretch: 118%;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+h1 {
+  max-width: 11ch;
+  font-size: clamp(2.5rem, 9vw, 6rem);
+  line-height: 0.95;
+}
+
+h1 + p {
+  max-width: 34rem;
+  font-size: 1.125rem;
+}
+
+/* --- Formulaire : le champ et le bouton sont collés --- */
 
 label {
   display: block;
-  margin-bottom: 0.5rem;
-  font-weight: 600;
+  margin: 2.5rem 0 0.5rem;
+  font-weight: 700;
 }
 
-.ligne {
+form {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+  max-width: 46rem;
 }
 
 input,
 button {
-  padding: 0.625rem 0.875rem;
+  height: 4rem;
+  padding: 0 1.25rem;
   font: inherit;
-  border: 1px solid #6b6b6b;
-  border-radius: 6px;
+  font-size: 1.25rem;
+  border: 3px solid #111;
+  border-radius: 0;
 }
 
 input {
-  flex: 1 1 14rem;
+  flex: 1;
   min-width: 0;
+  color: #111;
+  background: #fff;
 }
 
 button {
+  font-weight: 700;
   color: #fff;
-  background: #1c1c1c;
+  background: #111;
   cursor: pointer;
 }
 
-button:disabled {
-  opacity: 0.6;
-  cursor: wait;
+button:hover {
+  color: #111;
+  background: #fff;
 }
 
-section {
-  margin-top: 2rem;
-  overflow-wrap: anywhere;
+:focus-visible {
+  outline: 3px solid #111;
+  outline-offset: 3px;
 }
 
-ul {
-  padding: 0;
-  list-style: none;
-}
-
-li {
-  padding: 1rem 0;
-  border-top: 1px solid #d0d0d0;
-}
-
-h3,
-li p {
-  margin: 0 0 0.375rem;
-}
-
-small {
-  font-weight: 400;
-  color: #5a5a5a;
+/* Pas de cadre autour du champ : le curseur montre déjà où on écrit. */
+input:focus-visible {
+  outline: none;
 }
 
 .erreur {
-  color: #b00020;
+  max-width: 46rem;
+  padding: 1rem 1.25rem;
+  font-weight: 700;
+  color: #fff;
+  background: #111;
+}
+
+/* --- Résultat --- */
+
+section {
+  margin-top: 3.5rem;
+}
+
+.bilan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1.5rem 3rem;
+}
+
+.lettre {
+  margin-left: -0.05em;
+  font-size: clamp(13rem, 36vw, 25rem);
+  line-height: 0.74;
+}
+
+.bilan > div {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+h2 {
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+}
+
+h2 + p {
+  margin: 0.25rem 0 1rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.total {
+  margin: 4rem 0 1.25rem;
+  font-size: clamp(1.4rem, 3vw, 2rem);
+}
+
+.probleme {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 0.5rem 2rem;
+  padding: 1.5rem;
+  background: #fff;
+  border: 3px solid #111;
+}
+
+/* Les blocs se suivent : on évite un double trait entre deux. */
+.probleme + .probleme {
+  border-top: 0;
+}
+
+h3 {
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+
+.probleme p + p {
+  margin-top: 0.5rem;
+}
+
+.haute {
+  font-weight: 700;
+  color: #c0241c;
+}
+
+.moyenne {
+  color: #8a5a00;
+}
+
+.faible {
+  color: #5c5c5c;
+}
+
+footer {
+  margin-top: 5rem;
+}
+
+a {
+  color: inherit;
+}
+
+@media (max-width: 640px) {
+  .probleme {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  input,
+  button {
+    height: 3.5rem;
+    padding: 0 0.875rem;
+    font-size: 1.0625rem;
+  }
 }

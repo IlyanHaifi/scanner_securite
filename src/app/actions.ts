@@ -7,7 +7,15 @@ import { lireUrl, scanner } from "../scanner.ts";
 export type Etat = {
   saisie: string;
   erreur?: string;
-  resultat?: { urlFinale: string; note: Note; score: number; problemes: Probleme[] };
+  resultat?: {
+    site: string;
+    note: Note;
+    score: number;
+    problemes: Probleme[];
+    redirectionHttps: boolean | null;
+    joursCertificat: number | null;
+    nombreCookies: number;
+  };
 };
 
 // Appelée quand le visiteur envoie le formulaire.
@@ -24,7 +32,14 @@ export async function lancerScan(_precedent: Etat, formulaire: FormData): Promis
     const problemes = analyser(scan);
     return {
       saisie,
-      resultat: { urlFinale: scan.urlFinale, ...calculerNote(problemes), problemes },
+      resultat: {
+        site: new URL(scan.urlFinale).hostname,
+        ...calculerNote(problemes),
+        problemes,
+        redirectionHttps: scan.redirectionHttps,
+        joursCertificat: scan.certificat?.joursRestants ?? null,
+        nombreCookies: scan.cookies.length,
+      },
     };
   } catch (erreur) {
     return { saisie, erreur: expliquerErreur(erreur) };

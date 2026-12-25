@@ -160,8 +160,11 @@ const REGLES: Regle[] = [
   regleCookieSameSite,
 ];
 
+// Renvoie les problèmes trouvés, du plus grave au moins grave.
 export function analyser(scan: ResultatScan): Probleme[] {
-  return REGLES.map((regle) => regle(scan)).filter((probleme) => probleme !== null);
+  return REGLES.map((regle) => regle(scan))
+    .filter((probleme) => probleme !== null)
+    .sort((a, b) => PENALITES[b.gravite] - PENALITES[a.gravite]);
 }
 
 export function calculerNote(problemes: Probleme[]): { score: number; note: Note } {
