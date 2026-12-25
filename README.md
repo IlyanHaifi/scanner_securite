@@ -2,6 +2,8 @@
 
 Entre l'adresse d'un site : le scanner vérifie ses protections, lui donne une note de A à F et explique quoi corriger.
 
+**Essayer le scanner :** https://scanner-securite.vercel.app
+
 ![Résultat du scan d'example.com : note F et liste des problèmes](docs/capture.png)
 
 Le scan est passif. Il fait quelques visites normales et lit ce que le site envoie à n'importe quel visiteur, sans rien attaquer.

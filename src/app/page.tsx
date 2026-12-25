@@ -1,6 +1,9 @@
+import { connection } from "next/server";
 import { Formulaire } from "./formulaire.tsx";
 
-export default function Page() {
+export default async function Page() {
+  await connection(); // crée la page à chaque visite, pour que le nonce de la CSP soit unique
+
   return (
     <>
       <main>
