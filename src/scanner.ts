@@ -1,3 +1,6 @@
+import { lireCookie, type Cookie } from "./cookies.ts";
+import { lireCertificat, redirigeVersHttps, type Certificat } from "./https.ts";
+
 // Les en-têtes de sécurité que l'on cherche dans la réponse du site.
 const EN_TETES_SECURITE = [
   "strict-transport-security",
@@ -16,6 +19,9 @@ export type ResultatScan = {
   urlFinale: string;
   statut: number;
   enTetes: ResultatEnTete[];
+  cookies: Cookie[];
+  certificat: Certificat | null; // null = le site est en HTTP simple
+  redirectionHttps: boolean | null; // null = impossible à vérifier
 };
 
 // Transforme ce que tape l'utilisateur en URL valide.
@@ -29,13 +35,20 @@ export function lireUrl(saisie: string): URL {
   return url;
 }
 
-// Visite le site et relève ses en-têtes de sécurité.
+// Visite le site et relève tout ce que les règles vont examiner.
 export async function scanner(url: URL): Promise<ResultatScan> {
   // fetch suit les redirections ; on abandonne au bout de 10 secondes.
   const reponse = await fetch(url, { signal: AbortSignal.timeout(10_000) });
 
-  // Seuls les en-têtes nous intéressent : inutile de télécharger la page.
+  // Les cookies arrivent aussi dans les en-têtes : inutile de télécharger la page.
   await reponse.body?.cancel();
+
+  const urlFinale = new URL(reponse.url);
+  // Les deux vérifications sont indépendantes : on les lance en même temps.
+  const [certificat, redirectionHttps] = await Promise.all([
+    urlFinale.protocol === "https:" ? lireCertificat(urlFinale) : null,
+    redirigeVersHttps(urlFinale),
+  ]);
 
   return {
     urlFinale: reponse.url,
@@ -44,5 +57,8 @@ export async function scanner(url: URL): Promise<ResultatScan> {
       nom,
       valeur: reponse.headers.get(nom),
     })),
+    cookies: reponse.headers.getSetCookie().map(lireCookie),
+    certificat,
+    redirectionHttps,
   };
 }

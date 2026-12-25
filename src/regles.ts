@@ -15,6 +15,7 @@ export type Note = "A" | "B" | "C" | "D" | "E" | "F";
 const PENALITES: Record<Gravite, number> = { haute: 30, moyenne: 20, faible: 10 };
 
 const SIX_MOIS = 15_552_000; // 180 jours, en secondes
+const JOURS_AVANT_ALERTE = 3; // certains certificats ne durent que 6 jours
 
 // Une règle examine le scan et renvoie un problème, ou null si tout va bien.
 type Regle = (scan: ResultatScan) => Probleme | null;
@@ -91,8 +92,73 @@ const regleReferrer: Regle = (scan) => {
   };
 };
 
+const regleRedirection: Regle = (scan) => {
+  // null = impossible à vérifier : on ne pénalise pas sans preuve.
+  if (scan.redirectionHttps !== false) return null;
+  return {
+    titre: "Pas de redirection vers HTTPS",
+    gravite: "haute",
+    risque: "La version http:// du site circule en clair : elle peut être lue ou modifiée en route.",
+    correction: "Rediriger toutes les adresses http:// vers https:// (code 301 ou 308)",
+  };
+};
+
+const regleCertificat: Regle = (scan) => {
+  if (!scan.certificat || scan.certificat.joursRestants >= JOURS_AVANT_ALERTE) return null;
+  return {
+    titre: "Certificat sur le point d'expirer",
+    gravite: "moyenne",
+    risque: "Une fois le certificat expiré, les navigateurs afficheront une alerte aux visiteurs.",
+    correction: "Renouveler le certificat et vérifier que le renouvellement automatique fonctionne",
+  };
+};
+
+const regleCookieSecure: Regle = (scan) => {
+  const noms = scan.cookies.filter((cookie) => !cookie.secure).map((cookie) => cookie.nom);
+  if (noms.length === 0) return null;
+  return {
+    titre: `Cookies sans Secure : ${noms.join(", ")}`,
+    gravite: "moyenne",
+    risque: "Ces cookies peuvent être envoyés en HTTP simple, donc être interceptés.",
+    correction: "Ajouter l'option Secure à ces cookies",
+  };
+};
+
+const regleCookieHttpOnly: Regle = (scan) => {
+  const noms = scan.cookies.filter((cookie) => !cookie.httpOnly).map((cookie) => cookie.nom);
+  if (noms.length === 0) return null;
+  return {
+    titre: `Cookies sans HttpOnly : ${noms.join(", ")}`,
+    gravite: "faible",
+    risque: "Un script injecté dans la page peut lire ces cookies, et voler une session s'ils en contiennent une.",
+    correction: "Ajouter HttpOnly aux cookies que le JavaScript du site n'a pas besoin de lire",
+  };
+};
+
+const regleCookieSameSite: Regle = (scan) => {
+  const noms = scan.cookies.filter((cookie) => !cookie.sameSite).map((cookie) => cookie.nom);
+  if (noms.length === 0) return null;
+  return {
+    titre: `Cookies sans SameSite : ${noms.join(", ")}`,
+    gravite: "faible",
+    risque: "Un autre site peut déclencher des actions à votre insu(attaque CSRF).",
+    correction: "Ajouter SameSite=Lax",
+  };
+};
+
 // Pour ajouter une vérification, il suffit d'ajouter une règle ici.
-const REGLES: Regle[] = [regleHsts, regleCsp, regleIframe, regleTypeContenu, regleReferrer];
+const REGLES: Regle[] = [
+  regleHsts,
+  regleCsp,
+  regleIframe,
+  regleTypeContenu,
+  regleReferrer,
+  regleRedirection,
+  regleCertificat,
+  regleCookieSecure,
+  regleCookieHttpOnly,
+  regleCookieSameSite,
+];
 
 export function analyser(scan: ResultatScan): Probleme[] {
   return REGLES.map((regle) => regle(scan)).filter((probleme) => probleme !== null);
